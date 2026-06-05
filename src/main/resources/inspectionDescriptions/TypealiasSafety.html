@@ -1,25 +1,30 @@
 <html>
 <body>
-Write your description here.
-Start the description with a verb in 3rd person singular, like reports, detects, highlights.
-In the first sentence, briefly explain what exactly the inspection helps you detect.
-Make sure the sentence is not very long and complicated.
 <p>
-The first sentence must be in a dedicated paragraph separated from the rest of the text. This will make the description easier to read.
-Make sure the description doesn’t just repeat the inspection title.
-</p>  
-<p>
-See https://plugins.jetbrains.com/docs/intellij/inspections.html#descriptions for more information.
+    Detects and highlights structural mismatches between different Kotlin <code>typealias</code> definitions that share the same underlying primitive type.
 </p>
 <p>
-Embed code snippets:
+    While the Kotlin compiler inherently treats typealiases with identical underlying types as fully interchangeable, this inspection helps enforce strict domain-driven type safety. It prevents accidental cross-assignment and context mixing between distinct domain concepts (e.g., passing a <code>UserId</code> into a parameter expecting a <code>ProductId</code>).
 </p>
+<p><b>Supported Scenarios:</b></p>
+<ul>
+    <li>Variable assignments and reassignments (<code>var a: TypeA = b as TypeB</code>).</li>
+    <li>Function argument passing (<code>process(productB)</code> where <code>TypeA</code> is expected).</li>
+    <li>Function return expressions and single-expression bodies.</li>
+</ul>
+<p><b>Example:</b></p>
 <pre><code>
-// automatically highlighted according to inspection registration 'language' attribute
-</code></pre>
-<!-- tooltip end -->
-<p>Text after this comment will only be shown in the settings of the inspection.</p>
+typealias UserId = String
+typealias ProductId = String
 
-<p>To open related settings directly from the description, add a link with `settings://$` optionally followed by `?$` to pre-select a UI element.</p>
+fun setupUser(id: UserId) { }
+
+fun execute() {
+    val productId: ProductId = "12345"
+    // Highlighted Error: Expected UserId but got ProductId
+    setupUser(productId)
+}
+</code></pre>
+<p><small>This inspection requires <b>K2 Kotlin Mode</b> to be enabled in your IDE settings.</small></p>
 </body>
 </html>

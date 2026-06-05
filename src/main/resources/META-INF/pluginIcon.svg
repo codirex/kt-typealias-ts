@@ -1,12 +1,99 @@
-<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M32.0845 7.94025V4H24.0203V7.9896H16.029V4H7.91553V7.94025H4V36H16.0044V32.0045C16.0058 30.9457 16.4274 29.9308 17.1766 29.1826C17.9258 28.4345 18.9412 28.0143 20 28.0143C21.0588 28.0143 22.0743 28.4345 22.8234 29.1826C23.5726 29.9308 23.9942 30.9457 23.9956 32.0045V36H36V7.94025H32.0845Z"
-          fill="url(#paint0_linear)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
     <defs>
-        <linearGradient id="paint0_linear" x1="2.94192" y1="4.89955" x2="37.7772" y2="39.7345"
-                        gradientUnits="userSpaceOnUse">
-            <stop offset="0.15937" stop-color="#3BEA62"/>
-            <stop offset="0.5404" stop-color="#3C99CC"/>
-            <stop offset="0.93739" stop-color="#6B57FF"/>
+        <!-- Brand Gradients -->
+        <linearGradient id="kotlin-purple" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3423A6" />
+            <stop offset="100%" stop-color="#7F52FF" />
         </linearGradient>
+
+        <linearGradient id="kotlin-orange" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF8A00" />
+            <stop offset="50%" stop-color="#E52E71" />
+            <stop offset="100%" stop-color="#8F00FF" />
+        </linearGradient>
+
+        <linearGradient id="ts-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3178C6" />
+            <stop offset="100%" stop-color="#1E4B82" />
+        </linearGradient>
+
+        <!-- Metallic/Glow Overlays -->
+        <linearGradient id="center-divider-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#00FFF0" stop-opacity="0"/>
+            <stop offset="30%" stop-color="#00FFF0" stop-opacity="1"/>
+            <stop offset="70%" stop-color="#7F52FF" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#7F52FF" stop-opacity="0"/>
+        </linearGradient>
+
+        <linearGradient id="glass-overlay" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+            <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.4"/>
+        </linearGradient>
+
+        <!-- Professional Shadows/Glows -->
+        <filter id="epic-shadow" x="-20%" y="-10%" width="140%" height="130%">
+            <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.6"/>
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
+        </filter>
+
+        <filter id="neon-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="6" result="blur" />
+            <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>
     </defs>
+
+    <!-- Deep Technical Background -->
+    <rect width="100%" height="100%" fill="#0B0B12" />
+
+    <!-- Radial Ambient Backdrop Glow -->
+    <circle cx="256" cy="256" r="200" fill="#7F52FF" opacity="0.08" filter="url(#neon-glow)" />
+
+    <!-- Main Icon Container with Drop Shadow -->
+    <g filter="url(#epic-shadow)">
+        <!-- Base Rounded Square Shield -->
+        <clipPath id="shield-clip">
+            <rect x="76" y="76" width="360" height="360" rx="32" />
+        </clipPath>
+
+        <g clip-path="url(#shield-clip)">
+            <!-- LEFT FLANK: Precision Kotlin Geometry -->
+            <g>
+                <path d="M 76,76 L 256,76 L 256,256 L 76,256 Z" fill="url(#kotlin-purple)" />
+                <path d="M 76,256 L 256,76 L 256,256 Z" fill="url(#kotlin-orange)" />
+                <path d="M 76,256 L 256,256 L 76,436 Z" fill="url(#kotlin-purple)" />
+                <!-- Soft inner shadow for depth -->
+                <path d="M 76,76 L 256,76 L 256,436 L 76,436 Z" fill="#000000" opacity="0.08" />
+            </g>
+
+            <!-- RIGHT FLANK: TypeScript Canvas -->
+            <g>
+                <path d="M 256,76 L 436,76 L 436,436 L 256,436 Z" fill="url(#ts-blue)" />
+
+                <!-- Crisp Vector TS Typography (Properly aligned & filled) -->
+                <g fill="#FFFFFF" transform="translate(260, 250)">
+                    <!-- Custom Vector 'T' -->
+                    <path d="M 32,44 L 88,44 L 88,54 L 65,54 L 65,96 L 55,96 L 55,54 L 32,54 Z" />
+                    <!-- Custom Vector 'S' -->
+                    <path d="M 94,82 C 94,93 104,98 115,98 C 127,98 134,92 134,84 C 134,71 113,73 113,63 C 113,58 118,54 125,54 C 133,54 138,58 139,64 L 148,62 C 146,51 137,46 125,46 C 114,46 104,52 104,61 C 104,74 125,72 125,82 C 125,87 119,90 114,90 C 106,90 102,86 102,80 Z" />
+                </g>
+            </g>
+
+            <!-- Global Lighting/Glass Aspect Overlay -->
+            <rect x="76" y="76" width="360" height="360" fill="url(#glass-overlay)" />
+
+            <!-- Subtle Inner Border/Bevel -->
+            <rect x="76" y="76" width="360" height="360" rx="32" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.12" />
+        </g>
+    </g>
+
+    <!-- The Fusion Core: Professional Laser-Cut Center Divider -->
+    <line x1="256" y1="60" x2="256" y2="452" stroke="url(#center-divider-grad)" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Subtle High-tech Lens Flare Flare At the Center Crossing -->
+    <circle cx="256" cy="256" r="5" fill="#FFFFFF" filter="url(#neon-glow)" />
+    <circle cx="256" cy="256" r="2" fill="#FFFFFF" />
 </svg>

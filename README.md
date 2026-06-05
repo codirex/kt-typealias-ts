@@ -1,117 +1,95 @@
-# Kt-typealias-ts
+# Kt-typealias-ts (Kotlin Typealias Safety) 🚀
 
-[![Twitter Follow](https://img.shields.io/badge/follow-%40JBPlatform-1DA1F2?logo=twitter)](https://twitter.com/JBPlatform)
-[![Developers Forum](https://img.shields.io/badge/JetBrains%20Platform-Join-blue)][jb:forum]
+[![Version](https://img.shields.io/badge/version-1.0.0--beta-orange)](https://github.com/codirex/kt-typealias-ts/releases)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.x%20(K2)-blue.svg?logo=kotlin)](https://kotlinlang.org)
+![Platform](https://img.shields.io/badge/IntelliJ%20Platform-2025.3+-blue.svg)
 
-## Plugin structure
+**Kt-typealias-ts** is an advanced static analysis IntelliJ Platform plugin designed to enforce strict domain-driven type safety when working with Kotlin `typealias` definitions.
 
-A generated project contains the following content structure:
+By default, the Kotlin compiler treats typealiases with identical underlying types as fully interchangeable (Type Interchangeability). This plugin intervenes to prevent accidental cross-assignment and context mixing between distinct domain concepts that share the same base type (e.g., passing a `ProductId` into a parameter expecting a `UserId`, where both expand to `String`).
+
+---
+
+## ✨ Core Features
+
+The plugin running K2 background code analysis inspects your codebase across three essential scopes:
+
+* **Assignment Safety (`AssignmentChecker`):** Prevents assigning a value of one specific `typealias` to a variable of another distinct `typealias`. It seamlessly allows raw primitive assignments without throwing false positives.
+* **Function Call Validation (`CallExpressionChecker`):** Enforces that arguments passed into a function strictly match the precise `typealias` declared within the target function's parameters.
+* **Return Type Enforcement (`ReturnExpressionChecker`):** Validates return expressions from both block-body and single-expression functions, ensuring that no mismatched typealias leaks out unexpectedly.
+
+---
+
+## 🛑 Code Examples
+
+### ❌ Invalid Code (Caught by the Plugin):
+```kotlin
+typealias UserId = String
+typealias ProductId = String
+
+fun fetchDetails(userId: UserId) { /*...*/ }
+
+fun main() {
+    val productId: ProductId = "PROD-1002"
+    
+    // ❌ ERROR: Highlighted because the function strictly expects 'UserId'
+    fetchDetails(productId) 
+}
 
 ```
-.
-├── .run/                   Predefined Run/Debug Configurations
-├── build/                  Output build directory
-├── gradle
-│   ├── wrapper/            Gradle Wrapper
-│   ├── libs.versions.toml  Version catalog
-├── src                     Plugin sources
-│   ├── main
-│   │   ├── kotlin/         Kotlin production sources
-│   │   └── resources/      Resources - plugin.xml, icons, messages
-├── .gitignore              Git ignoring rules
-├── build.gradle.kts        Gradle build configuration
-├── gradle.properties       Gradle configuration properties
-├── gradlew                 *nix Gradle Wrapper script
-├── gradlew.bat             Windows Gradle Wrapper script
-├── README.md               README
-└── settings.gradle.kts     Gradle project settings
+
+### ✅ Valid Code (Passes Inspection):
+
+```kotlin
+typealias UserId = String
+
+fun fetchDetails(userId: UserId) { /*...*/ }
+
+fun main() {
+    val rawId: String = "USER-7789"
+    val userId: UserId = "USER-1122"
+    
+    fetchDetails(userId) // ✅ OK: Exact typealias match
+    fetchDetails(rawId)  // ✅ OK: Raw primitive transparency is fully allowed
+}
+
 ```
 
-In addition to the configuration files, the most crucial part is the `src` directory, which contains our implementation
-and the manifest for our plugin – [plugin.xml][file:plugin.xml].
+---
 
-> [!NOTE]
-> To use Java in your plugin, create the `/src/main/java` directory.
+## 🛠️ Requirements & K2 Mode Activation
 
-## Plugin configuration file
+This plugin is built on top of the modern JetBrains **Analysis API**, meaning it requires the **K2 Mode** to be enabled inside your IDE:
 
-The plugin configuration file is a [plugin.xml][file:plugin.xml] file located in the `src/main/resources/META-INF`
-directory.
-It provides general information about the plugin, its dependencies, extensions, and listeners.
+1. Open **Settings** (`Ctrl + Alt + S`).
+2. Navigate to **Languages & Frameworks** -> **Kotlin**.
+3. Toggle the checkmark to **Enable K2 Kotlin Mode**.
+4. Restart your IDE.
 
-You can read more about this file in the [Plugin Configuration File][docs:plugin.xml] section of our documentation.
+---
 
-If you're still not quite sure what this is all about, read [Introduction to IntelliJ Platform][docs:intro].
+## 🚀 Local Development & Execution
 
-## Predefined Run/Debug configurations
+The project comes pre-configured with helpful run configurations for localized testing:
 
-Within the default project structure, there is a `.run` directory provided containing predefined *Run/Debug
-configurations* that expose corresponding Gradle tasks:
+* **To launch a clean Sandbox IDE environment with pristine caches:**
 
-| Configuration name | Description                                                                                                                                                                         |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Run Plugin         | Runs [`:runIde`][gh:intellij-platform-gradle-plugin-runIde] IntelliJ Platform Gradle Plugin task. Use the *Debug* icon for plugin debugging.                                        |
-| Run Tests          | Runs [`:test`][gradle:lifecycle-tasks] Gradle task.                                                                                                                                 |
-| Run Verifications  | Runs [`:verifyPlugin`][gh:intellij-platform-gradle-plugin-verifyPlugin] IntelliJ Platform Gradle Plugin task to check the plugin compatibility against the specified IntelliJ IDEs. |
+```bash
+  ./gradlew clean runIde
 
-> [!NOTE]
-> You can find the logs from the running task in the `idea.log` tab.
+```
 
-## Publishing the plugin
+* **To verify plugin compatibility against target JetBrains platform versions:**
 
-> [!TIP]
-> Make sure to follow all guidelines listed in [Publishing a Plugin][docs:publishing] to follow all recommended and
-> required steps.
+```bash
+  ./gradlew verifyPlugin
 
-Releasing a plugin to [JetBrains Marketplace](https://plugins.jetbrains.com) is a straightforward operation that uses
-the `publishPlugin` Gradle task provided by
-the [intellij-platform-gradle-plugin][gh:intellij-platform-gradle-plugin-docs].
+```
 
-You can also upload the plugin to the [JetBrains Plugin Repository](https://plugins.jetbrains.com/plugin/upload)
-manually via UI.
+---
 
-## Useful links
+## 📄 License
 
-- [IntelliJ Platform SDK Plugin SDK][docs]
-- [IntelliJ Platform Gradle Plugin Documentation][gh:intellij-platform-gradle-plugin-docs]
-- [IntelliJ Platform Explorer][jb:ipe]
-- [JetBrains Marketplace Quality Guidelines][jb:quality-guidelines]
-- [IntelliJ Platform UI Guidelines][jb:ui-guidelines]
-- [JetBrains Marketplace Paid Plugins][jb:paid-plugins]
-- [IntelliJ SDK Code Samples][gh:code-samples]
+This project is maintained by the **Codirex** organization and is distributed under the MIT License.
 
-[docs]: https://plugins.jetbrains.com/docs/intellij
-
-[docs:intro]: https://plugins.jetbrains.com/docs/intellij/intellij-platform.html?from=IJPluginTemplate
-
-[docs:plugin.xml]: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html?from=IJPluginTemplate
-
-[docs:publishing]: https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate
-
-[file:plugin.xml]: ./src/main/resources/META-INF/plugin.xml
-
-[gh:code-samples]: https://github.com/JetBrains/intellij-sdk-code-samples
-
-[gh:intellij-platform-gradle-plugin]: https://github.com/JetBrains/intellij-platform-gradle-plugin
-
-[gh:intellij-platform-gradle-plugin-docs]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html
-
-[gh:intellij-platform-gradle-plugin-runIde]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-tasks.html#runIde
-
-[gh:intellij-platform-gradle-plugin-verifyPlugin]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-tasks.html#verifyPlugin
-
-[gradle:lifecycle-tasks]: https://docs.gradle.org/current/userguide/java_plugin.html#lifecycle_tasks
-
-[jb:github]: https://github.com/JetBrains/.github/blob/main/profile/README.md
-
-[jb:forum]: https://platform.jetbrains.com/
-
-[jb:quality-guidelines]: https://plugins.jetbrains.com/docs/marketplace/quality-guidelines.html
-
-[jb:paid-plugins]: https://plugins.jetbrains.com/docs/marketplace/paid-plugins-marketplace.html
-
-[jb:quality-guidelines]: https://plugins.jetbrains.com/docs/marketplace/quality-guidelines.html
-
-[jb:ipe]: https://jb.gg/ipe
-
-[jb:ui-guidelines]: https://jetbrains.github.io/ui
+```
