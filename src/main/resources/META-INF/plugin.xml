@@ -6,7 +6,22 @@
     <description>
         <![CDATA[
         <p>Enhances Kotlin's typealias by enforcing strict compile-time type safety.</p>
-        <p>This plugin prevents accidental mixing of distinct typealiases that share the same underlying type (e.g., preventing assigning a <code>UserId</code> to an <code>OrderId</code>, even if both are strings).</p>
+        <p>This plugin prevents accidental mixing of distinct typealiases that share the same underlying type
+        (e.g., preventing assigning a <code>UserId</code> to an <code>OrderId</code>, even if both are strings).</p>
+        <h3>Features:</h3>
+        <ul>
+            <li><b>Assignment Safety</b> — Prevents cross-assignment between distinct typealiases</li>
+            <li><b>Function Call Validation</b> — Enforces strict argument matching</li>
+            <li><b>Return Type Enforcement</b> — Validates return expressions</li>
+            <li><b>Equality/Comparison Warnings</b> — Flags comparisons between distinct aliases</li>
+            <li><b>Lambda Return Checking</b> — Validates lambda body return types</li>
+            <li><b>When/If Branch Checking</b> — Ensures all branches match expected alias</li>
+            <li><b>Property Delegation</b> — Checks <code>by lazy</code> and delegate providers</li>
+            <li><b>Generic Type Alias Support</b> — Recursive type argument checking</li>
+            <li><b>Nullable Alias Handling</b> — Proper <code>UserId?</code> vs <code>ProductId?</code> detection</li>
+            <li><b>Quick-Fix Actions</b> — IDE suggestions to fix mismatches</li>
+            <li><b>Opt-in Mode</b> — Only check <code>@TypeSafe</code> annotated aliases</li>
+        </ul>
         ]]>
     </description>
 
@@ -28,5 +43,14 @@
                 groupKey="group.names.probable.bugs"
                 enabledByDefault="true"
                 level="ERROR"/>
+
+        <applicationService
+                serviceImplementation="org.codirex.typealiasx.settings.TypealiasSafetySettings"/>
+
+        <applicationConfigurable
+                parentId="tools"
+                instance="org.codirex.typealiasx.settings.TypealiasSafetyConfigurable"
+                id="org.codirex.typealiasx.settings"
+                displayName="Typealias Safety"/>
     </extensions>
 </idea-plugin>

@@ -3,10 +3,14 @@ package org.codirex.typealiasx.checker
 import com.intellij.codeInspection.ProblemHighlightType
 import com.intellij.codeInspection.ProblemsHolder
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
+import org.codirex.typealiasx.model.DiagnosticMessages
 import org.codirex.typealiasx.model.getTypeAliasInfo
 import org.codirex.typealiasx.model.isTypealiasMismatch
+import org.codirex.typealiasx.model.shouldInspectAlias
+import org.codirex.typealiasx.quickfix.SuppressTypealiasCheckFix
 
 class ReturnExpressionChecker(private val element: KtElement) : TypealiasChecker {
 
@@ -33,9 +37,11 @@ class ReturnExpressionChecker(private val element: KtElement) : TypealiasChecker
 
     private fun KaSession.verify(
         holder: ProblemsHolder,
-        declaredType: org.jetbrains.kotlin.analysis.api.types.KaType,
+        declaredType: KaType,
         expr: KtExpression
     ) {
+        if (!shouldInspectAlias(declaredType)) return
+
         val returnType = expr.expressionType ?: return
         val declaredAlias = getTypeAliasInfo(declaredType) ?: return
         val returnAlias = getTypeAliasInfo(returnType) ?: return
@@ -43,8 +49,9 @@ class ReturnExpressionChecker(private val element: KtElement) : TypealiasChecker
         if (isTypealiasMismatch(declaredAlias, returnAlias)) {
             holder.registerProblem(
                 expr,
-                "Typealias return mismatch: function expects '${declaredAlias.name}' but returns '${returnAlias.name}'.",
-                ProblemHighlightType.GENERIC_ERROR_OR_WARNING
+                DiagnosticMessages.returnMismatch(declaredAlias, returnAlias),
+                ProblemHighlightType.GENERIC_ERROR_OR_WARNING,
+                SuppressTypealiasCheckFix()
             )
         }
     }

@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.intellij.platform")
 }
 
-version = "1.0.0-beta"
+version = "2.0.0"
 
 dependencies {
     testImplementation(libs.junit)
@@ -15,4 +15,8 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
         bundledPlugin("org.jetbrains.kotlin")
     }
+}
+
+tasks.named<org.jetbrains.intellij.platform.gradle.tasks.PublishPluginTask>("publishPlugin") {
+    token.set(providers.gradleProperty("marketplaceToken"))
 }

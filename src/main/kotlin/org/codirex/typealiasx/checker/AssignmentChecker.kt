@@ -3,12 +3,17 @@ package org.codirex.typealiasx.checker
 import com.intellij.codeInspection.ProblemHighlightType
 import com.intellij.codeInspection.ProblemsHolder
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.KtProperty
+import org.codirex.typealiasx.model.DiagnosticMessages
 import org.codirex.typealiasx.model.getTypeAliasInfo
 import org.codirex.typealiasx.model.isTypealiasMismatch
+import org.codirex.typealiasx.model.shouldInspectAlias
+import org.codirex.typealiasx.quickfix.ChangeVariableTypeFix
+import org.codirex.typealiasx.quickfix.SuppressTypealiasCheckFix
 
 class AssignmentChecker(private val element: Any) : TypealiasChecker {
 
@@ -24,8 +29,10 @@ class AssignmentChecker(private val element: Any) : TypealiasChecker {
         }
     }
 
-    private fun KaSession.checkAssignment(holder: ProblemsHolder, expectedType: org.jetbrains.kotlin.analysis.api.types.KaType?, sourceExpr: KtExpression?) {
+    private fun KaSession.checkAssignment(holder: ProblemsHolder, expectedType: KaType?, sourceExpr: KtExpression?) {
         if (expectedType == null || sourceExpr == null) return
+        if (!shouldInspectAlias(expectedType)) return
+
         val sourceType = sourceExpr.expressionType ?: return
 
         val expectedInfo = getTypeAliasInfo(expectedType) ?: return
@@ -34,8 +41,10 @@ class AssignmentChecker(private val element: Any) : TypealiasChecker {
         if (isTypealiasMismatch(expectedInfo, sourceInfo)) {
             holder.registerProblem(
                 sourceExpr,
-                "Typealias mismatch: cannot assign '${sourceInfo.name}' to '${expectedInfo.name}'.",
-                ProblemHighlightType.GENERIC_ERROR_OR_WARNING
+                DiagnosticMessages.assignmentMismatch(expectedInfo, sourceInfo),
+                ProblemHighlightType.GENERIC_ERROR_OR_WARNING,
+                ChangeVariableTypeFix(sourceInfo.name),
+                SuppressTypealiasCheckFix()
             )
         }
     }

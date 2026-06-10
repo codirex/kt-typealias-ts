@@ -8,9 +8,21 @@
 </p>
 <p><b>Supported Scenarios:</b></p>
 <ul>
-    <li>Variable assignments and reassignments (<code>var a: TypeA = b as TypeB</code>).</li>
-    <li>Function argument passing (<code>process(productB)</code> where <code>TypeA</code> is expected).</li>
-    <li>Function return expressions and single-expression bodies.</li>
+    <li>Variable assignments and reassignments</li>
+    <li>Function argument passing</li>
+    <li>Function return expressions and single-expression bodies</li>
+    <li>Equality/comparison operations (<code>==</code>, <code>!=</code>, <code>===</code>, <code>!==</code>)</li>
+    <li>Lambda return values</li>
+    <li><code>when</code>/<code>if</code> expression branches</li>
+    <li>Property delegation (<code>by lazy</code>)</li>
+    <li>Nullable typealiases</li>
+    <li>Generic/collection typealiases (recursive type argument checking)</li>
+</ul>
+<p><b>Quick-Fixes:</b></p>
+<ul>
+    <li>Change variable type to match the source</li>
+    <li>Suppress inspection for the statement</li>
+    <li>Wrap with type alias constructor</li>
 </ul>
 <p><b>Example:</b></p>
 <pre><code>
@@ -25,6 +37,7 @@ fun execute() {
     setupUser(productId)
 }
 </code></pre>
+<p><b>Configuration:</b> Settings &gt; Tools &gt; Typealias Safety</p>
 <p><small>This inspection requires <b>K2 Kotlin Mode</b> to be enabled in your IDE settings.</small></p>
 </body>
 </html>
